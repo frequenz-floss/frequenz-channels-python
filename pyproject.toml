@@ -47,7 +47,7 @@ dev-flake8 = [
 ]
 dev-formatting = ["black == 26.10.1", "isort == 9.0.2"]
 dev-mkdocs = [
-  "Markdown == 3.11.3",
+  "Markdown == 3.11.4",
   "black == 26.10.1",
   "frequenz-repo-config[lib] == 0.19.0",
   "markdown-callouts == 0.4.0",
@@ -57,7 +57,7 @@ dev-mkdocs = [
   "mkdocs-include-markdown-plugin == 7.3.2",
   "mkdocs-literate-nav == 0.6.3",
   "mkdocs-macros-plugin == 1.5.0",
-  "mkdocs-material == 9.8.1",
+  "mkdocs-material == 9.8.2",
   "mkdocstrings[python] == 1.0.8",
   "mkdocstrings-python == 2.0.11",
   "pymdownx-superfence-filter-lines == 1.0.0",
@@ -67,7 +67,7 @@ dev-mypy = [
   # For checking the noxfile, docs/ script, and tests
   "frequenz-channels[dev-mkdocs,dev-noxfile,dev-pytest]",
   "mypy == 2.4.1",
-  "types-Markdown == 3.11.3.20261108",
+  "types-Markdown == 3.11.4.20261128",
 ]
 dev-noxfile = ["nox == 2026.10.20", "frequenz-repo-config[lib] == 0.19.0"]
 dev-pylint = [
@@ -78,7 +78,7 @@ dev-pylint = [
 dev-pytest = [
   "async-solipsism == 0.10",
   "frequenz-repo-config[extra-lint-examples] == 0.19.0",
-  "hypothesis == 6.170.15",
+  "hypothesis == 6.170.23",
   "pytest == 9.2.0",
   "pytest-asyncio == 1.5.0",
   "pytest-mock == 3.17.0",
