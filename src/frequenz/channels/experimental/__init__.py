@@ -12,7 +12,7 @@ Warning:
 
 from typing import TYPE_CHECKING, TypeAlias, TypeVar
 
-from frequenz.core.warnings import DeprecatedAlias, deprecated_aliases
+from frequenz.core.warnings import DeprecatedAlias, deprecated_symbols
 
 from ._grouping_latest_value_cache import GroupingLatestValueCache
 from ._optional_receiver import OptionalReceiver
@@ -92,7 +92,7 @@ if TYPE_CHECKING:
         See it for what to use instead.
     """
 else:
-    __getattr__ = deprecated_aliases(
+    __getattr__ = deprecated_symbols(
         __name__,
         DeprecatedAlias(
             "NopReceiver",

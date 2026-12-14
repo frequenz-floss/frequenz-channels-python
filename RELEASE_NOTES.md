@@ -8,6 +8,8 @@
 
 <!-- Here goes notes on how to upgrade from previous versions, including deprecations and what they should be replaced with -->
 
+- `frequenz-core` 1.7.0 or later is now required.
+
 ## New Features
 
 <!-- Here goes the main new features and examples or instructions on how to use them -->

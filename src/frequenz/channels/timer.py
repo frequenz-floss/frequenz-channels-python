@@ -103,7 +103,7 @@ import asyncio
 from datetime import timedelta
 from typing import TYPE_CHECKING, TypeAlias
 
-from frequenz.core.warnings import DeprecatedAlias, deprecated_aliases
+from frequenz.core.warnings import DeprecatedAlias, deprecated_symbols
 from typing_extensions import override
 
 from ._receiver import Receiver, ReceiverStoppedError
@@ -829,7 +829,7 @@ if TYPE_CHECKING:
         The name `Timer` will be used for a wall clock timer in a later version.
     """
 else:
-    __getattr__ = deprecated_aliases(
+    __getattr__ = deprecated_symbols(
         __name__,
         DeprecatedAlias(
             "Timer",
