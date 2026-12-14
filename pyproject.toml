@@ -50,6 +50,8 @@ dev-mkdocs = [
   "Markdown == 3.11.2",
   "black == 26.10.1",
   "frequenz-repo-config[lib] == 0.19.0",
+  # WIP: griffe-frequenz-core#26, replace with the v1.2.0 release
+  "griffe-frequenz-core @ git+https://github.com/frequenz-floss/griffe-frequenz-core.git@c46b230d0d534948c9cf3ad7c738382fceea84c0",
   "markdown-callouts == 0.4.0",
   "markdown-svgbob == 202406.1023",
   "mike == 2.2.0",
