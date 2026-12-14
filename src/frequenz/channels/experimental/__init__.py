@@ -12,9 +12,12 @@ Warning:
 
 from typing import TYPE_CHECKING, TypeAlias, TypeVar
 
-from frequenz.core.warnings import DeprecatedAlias, deprecated_symbols
+from frequenz.core.warnings import DeprecatedAlias, DeprecatedSymbol, deprecated_symbols
 
+from ._grouping_latest_value_cache import DefaultT as _DefaultT
 from ._grouping_latest_value_cache import GroupingLatestValueCache
+from ._grouping_latest_value_cache import HashableT as _HashableT
+from ._grouping_latest_value_cache import ValueT_co as _ValueT_co
 from ._optional_receiver import OptionalReceiver
 from ._pipe import Pipe
 from ._relay_sender import RelaySender
@@ -31,13 +34,6 @@ __all__ = [
     "WithPrevious",
 ]
 
-# The type variables of `GroupingLatestValueCache` use a workaround: `@deprecated`
-# only works on classes and functions, so it can't mark them. `deprecated_aliases()`
-# is meant for symbols that moved or were renamed, but its `__getattr__` is the only
-# way to warn when they are reached from here, so their aliases point at the private
-# module that defines them, which is not a move. That's also why they need a custom
-# `message` and hand-written notices: the generated ones would point at the private
-# module. See https://github.com/frequenz-floss/frequenz-core-python/issues/222.
 if TYPE_CHECKING:
     from collections.abc import Hashable
 
@@ -108,25 +104,25 @@ else:
             message="{old} is deprecated and will be removed in v2.0.0. "
             "Use {new} instead.",
         ),
-        DeprecatedAlias(
+        DeprecatedSymbol(
             "DefaultT",
-            new_module="frequenz.channels.experimental._grouping_latest_value_cache",
+            value=_DefaultT,
             since="v1.13.0",
             message="{old} is deprecated and will be removed in v2.0.0, together with "
             "frequenz.channels.experimental.GroupingLatestValueCache. Copy it into "
             "your project if you need it.",
         ),
-        DeprecatedAlias(
+        DeprecatedSymbol(
             "HashableT",
-            new_module="frequenz.channels.experimental._grouping_latest_value_cache",
+            value=_HashableT,
             since="v1.13.0",
             message="{old} is deprecated and will be removed in v2.0.0, together with "
             "frequenz.channels.experimental.GroupingLatestValueCache. Copy it into "
             "your project if you need it.",
         ),
-        DeprecatedAlias(
+        DeprecatedSymbol(
             "ValueT_co",
-            new_module="frequenz.channels.experimental._grouping_latest_value_cache",
+            value=_ValueT_co,
             since="v1.13.0",
             message="{old} is deprecated and will be removed in v2.0.0, together with "
             "frequenz.channels.experimental.GroupingLatestValueCache. Copy it into "
