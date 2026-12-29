@@ -887,3 +887,111 @@ async def test_broadcast_channel_not_deprecated() -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         _ = BroadcastChannel[int](name="no-warnings-test")
+
+
+async def test_broadcast_send_nowait() -> None:
+    """Ensure `send_nowait()` delivers messages and wakes waiting receivers."""
+    assert not hasattr(Sender, "send_nowait")
+    sender, receiver_1 = BroadcastChannel[int | None](name="send-nowait-test")
+    receiver_2 = sender.subscribe()
+
+    def send_sync(value: int | None) -> None:
+        sender.send_nowait(value)
+
+    send_sync(1)
+    send_sync(None)
+    assert [await receiver_1.receive(), await receiver_1.receive()] == [1, None]
+    assert [await receiver_2.receive(), await receiver_2.receive()] == [1, None]
+
+    waiter_1 = asyncio.create_task(receiver_1.receive())
+    waiter_2 = asyncio.create_task(receiver_2.receive())
+    await asyncio.sleep(0)
+    assert not waiter_1.done() and not waiter_2.done()
+
+    send_sync(2)
+    assert await asyncio.wait_for(waiter_1, timeout=1.0) == 2
+    assert await asyncio.wait_for(waiter_2, timeout=1.0) == 2
+
+    with pytest.raises(TypeError):
+        # pylint: disable-next=unexpected-keyword-arg,no-value-for-parameter
+        sender.send_nowait(message=3)  # type: ignore[call-arg]
+
+
+def test_broadcast_send_nowait_without_running_loop() -> None:
+    """Ensure `send_nowait()` works from sync code with no running event loop."""
+    sender, receiver = BroadcastChannel[int](name="send-nowait-sync-test")
+    sender.send_nowait(10)
+
+    async def receive_and_close() -> int:
+        message = await receiver.receive()
+        await sender.aclose()
+        return message
+
+    assert asyncio.run(receive_and_close()) == 10
+
+
+async def test_broadcast_send_nowait_overflow(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Ensure `send_nowait()` drops the oldest message when a buffer is full."""
+    sender, receiver = BroadcastChannel[int](
+        name="send-nowait-overflow-test", buffer_size=3, warn_on_overflow=True
+    )
+    with caplog.at_level("WARNING", logger="frequenz.channels._broadcast"):
+        for message in range(5):
+            sender.send_nowait(message)
+
+    assert len(receiver) == 3
+    assert [await receiver.receive() for _ in range(3)] == [2, 3, 4]
+    assert "is full. Oldest message was dropped." in caplog.text
+
+
+async def test_broadcast_send_nowait_closed_channel() -> None:
+    """Ensure `send_nowait()` raises `SenderError` on a closed channel."""
+    chan = Broadcast[int](name="send-nowait-closed-channel-test")
+    sender = chan.new_sender()
+    await chan.aclose()
+
+    with pytest.raises(SenderError) as excinfo:
+        sender.send_nowait(1)
+    assert excinfo.value.sender is sender
+    assert isinstance(excinfo.value.__cause__, ChannelClosedError)
+    assert excinfo.value.__cause__.channel is chan
+
+
+async def test_broadcast_send_nowait_closed_sender() -> None:
+    """Ensure `send_nowait()` raises `SenderClosedError` on a closed sender."""
+    sender, _receiver = BroadcastChannel[int](name="send-nowait-closed-sender-test")
+    sender_2 = sender.clone()
+    await sender.aclose()
+
+    with pytest.raises(SenderClosedError) as excinfo:
+        sender.send_nowait(1)
+    assert excinfo.value.sender is sender
+
+    await sender_2.aclose()
+    with pytest.raises(SenderClosedError) as excinfo_2:
+        sender_2.send_nowait(1)
+    assert excinfo_2.value.sender is sender_2
+
+
+async def test_broadcast_send_nowait_no_receivers() -> None:
+    """Ensure `send_nowait()` raises `SenderHasNoReceiversError` without receivers."""
+    sender, receiver = BroadcastChannel[int](
+        name="send-nowait-no-receivers-test", resend_latest=True
+    )
+    receiver.close()
+
+    with pytest.raises(
+        SenderHasNoReceiversError,
+        match=f"^Sender {re.escape(str(sender))} has no receivers$",
+    ) as excinfo:
+        sender.send_nowait(1)
+    assert isinstance(excinfo.value, TransientSenderError)
+    assert excinfo.value.sender is sender
+    assert excinfo.value.__cause__ is None
+
+    receiver_2 = sender.subscribe()
+    assert await asyncio.wait_for(receiver_2.receive(), timeout=1.0) == 1
+    sender.send_nowait(2)
+    assert await asyncio.wait_for(receiver_2.receive(), timeout=1.0) == 2
