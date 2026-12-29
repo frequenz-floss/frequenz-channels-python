@@ -283,8 +283,37 @@ class BroadcastSender(CloneableSubscribableSender[_T]):
         )
 
     @override
-    async def send(self, message: _T, /) -> None:  # noqa: DOC503 (raised indirectly)
+    async def send(self, message: _T, /) -> None:  # noqa: DOC502 (raised indirectly)
         """Send a message to all broadcast receivers.
+
+        This delegates to
+        [`send_nowait()`][frequenz.channels.BroadcastSender.send_nowait]; use
+        `send_nowait()` directly when calling from synchronous code.
+
+        Args:
+            message: The message to be broadcast.
+
+        Raises:
+            SenderError: If the underlying channel was closed.
+                A [`ChannelClosedError`][frequenz.channels.ChannelClosedError] is
+                set as the cause.
+            SenderClosedError: If this sender was closed.
+            SenderHasNoReceiversError: If this sender and its channel are open, but the
+                channel has no receivers, and it is a
+                [`BroadcastChannel`][frequenz.channels.BroadcastChannel] or a
+                `Broadcast` created with `auto_close=True`.
+        """
+        self.send_nowait(message)
+
+    def send_nowait(self, message: _T, /) -> None:  # noqa: DOC503 (raised indirectly)
+        """Send a message to all broadcast receivers without waiting.
+
+        When a receiver's buffer is full, its oldest message is dropped to make room
+        for the new one, so this method never fails because a buffer is full.
+
+        Call this only from the thread that runs the event loop of the channel's
+        receivers.  From another thread, tasks waiting on any receiver of the channel
+        might not wake up, and in asyncio debug mode this raises a `RuntimeError`.
 
         Args:
             message: The message to be broadcast.
